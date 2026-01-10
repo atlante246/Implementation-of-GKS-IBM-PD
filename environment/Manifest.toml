@@ -2,7 +2,7 @@
 
 julia_version = "1.11.5"
 manifest_format = "2.0"
-project_hash = "3d900732ef7f7347d528f3aee4f317bc55992f3a"
+project_hash = "e76870226dc319d5268c94db7dcb36d70c14dc9d"
 
 [[deps.ADTypes]]
 git-tree-sha1 = "8b2b045b22740e4be20654175cc38291d48539db"
@@ -1705,8 +1705,8 @@ version = "2.8.3"
 [[deps.Peridynamics]]
 deps = ["AbaqusReader", "Base64", "CodecZlib", "Dates", "LibGit2", "LightXML", "LinearAlgebra", "MPI", "NearestNeighbors", "PrecompileTools", "Printf", "ProgressMeter", "StaticArrays", "ThreadPinning", "TimerOutputs", "WriteVTK"]
 git-tree-sha1 = "e7300f4eb4833879317d1d929b1a561c45f78518"
-repo-rev = "v0.2.0"
-repo-url = "https://github.com/atlante246/Peridynamics.jl"
+repo-rev = "main"
+repo-url = "https://github.com/CFDML/Peridynamics.jl"
 uuid = "4dc47793-80f3-4232-b30e-ca78ca9d621b"
 version = "0.2.0"
 
@@ -2184,9 +2184,9 @@ weakdeps = ["OffsetArrays", "StaticArrays"]
 
 [[deps.StaticArrays]]
 deps = ["LinearAlgebra", "PrecompileTools", "Random", "StaticArraysCore"]
-git-tree-sha1 = "b8693004b385c842357406e3af647701fe783f98"
+git-tree-sha1 = "eee1b9ad8b29ef0d936e3ec9838c7ec089620308"
 uuid = "90137ffa-7385-5640-81b9-e52037218182"
-version = "1.9.15"
+version = "1.9.16"
 weakdeps = ["ChainRulesCore", "Statistics"]
 
     [deps.StaticArrays.extensions]

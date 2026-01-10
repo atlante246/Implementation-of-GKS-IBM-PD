@@ -1,4 +1,4 @@
-using WriteVTK
+using WriteVTK, StaticArrays
 function write_fluid_vtk(ks, ctr, file_path, tt, dtf)
     # x = ks.ps.x[:, 1]
     # y = ks.ps.y[1, :]

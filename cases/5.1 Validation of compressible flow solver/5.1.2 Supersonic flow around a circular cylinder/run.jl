@@ -38,50 +38,42 @@ set = Setup(
 
 tem_ref = 1.0
 
-n_points = 40  # 网格点的数量
-x_min, x_max = 1.0, 0.0  # 定义物理空间的范围
+n_points = 160
+x_min, x_max = 1.0, 0.0
 
-# 生成均匀分布的参数空间
 t = range(0.0, 1.0+1.0/n_points, length=n_points+2)
 
-# 指数变换，控制指数衰减速度的参数
-a = 2.0  # 你可以调整这个参数来控制网格的非均匀性
+a = 2.0
 X1 = reverse(x_min .+ (x_max - x_min) .* (exp.(a * t) .- 1.0) ./ (exp(a) - 1.0))
 
-X2 = range(1.0, 3.0, length=257)
+X2 = range(1.0, 3.0, length=1025)
 
-n_points = 60  # 网格点的数量
-x_min, x_max = 3.0, 10.0  # 定义物理空间的范围
+n_points = 240
+x_min, x_max = 3.0, 10.0
 
-# 生成均匀分布的参数空间
 t = range(0.0, 1.0+1.0/n_points, length=n_points+2)
 
-# 指数变换，控制指数衰减速度的参数
-a = 4.0  # 你可以调整这个参数来控制网格的非均匀性
+a = 4.0
 X3 = x_min .+ (x_max - x_min) .* (exp.(a * t) .- 1.0) ./ (exp(a) - 1.0)
 
 X = unique(vcat(X1, X2, X3))
 
-n_points = 30  # 网格点的数量
-x_min, x_max = 5.0, 0.0  # 定义物理空间的范围
+n_points = 120
+x_min, x_max = 5.0, 0.0
 
-# 生成均匀分布的参数空间
 t = range(0.0, 1.0+1.0/n_points, length=n_points+2)
 
-# 指数变换，控制指数衰减速度的参数
-a = 4.5  # 你可以调整这个参数来控制网格的非均匀性
+a = 4.5
 Y1 = reverse(x_min .+ (x_max - x_min) .* (exp.(a * t) .- 1.0) ./ (exp(a) - 1.0))
 
-Y2 = range(5.0, 7.0, length=257)
+Y2 = range(5.0, 7.0, length=1025)
 
-n_points = 30  # 网格点的数量
-x_min, x_max = 7.0, 12.0  # 定义物理空间的范围
+n_points = 120
+x_min, x_max = 7.0, 12.0
 
-# 生成均匀分布的参数空间
 t = range(0.0, 1.0+1.0/n_points, length=n_points+2)
 
-# 指数变换，控制指数衰减速度的参数
-a = 4.5  # 你可以调整这个参数来控制网格的非均匀性
+a = 4.5
 Y3 = x_min .+ (x_max - x_min) .* (exp.(a * t) .- 1.0) ./ (exp(a) - 1.0)
 
 Y = unique(vcat(Y1, Y2, Y3))
@@ -165,7 +157,6 @@ mkpath(output_path_fluid_txt)
 
         write_fluid_vtk(ks, ctr, output_path_fluid, tt, dtf)
 
-        # 打开文件进行写入
         open(joinpath(output_path_fluid_txt, string(tt) * "output.txt"), "w") do file
             
             for i in axes(ps.x, 1)

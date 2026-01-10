@@ -119,23 +119,9 @@ ib0 = IB(fw, bc, NamedTuple())
 ks = SolverSet(set, ps, vs, gas, ib0)
 ctr, a1face, a2face = init_fvm(ks; structarray = true)
 
-# 
-primary_data = readdlm("input.txt")
-
-aa = 0
-
-for i in axes(ps.x, 1)
-    for j in axes(ps.x, 2)
-        global aa += 1
-        ctr[i, j].prim .= primary_data[aa, 3:6]
-        ctr[i, j].prim[4] = 1.0 / ctr[i, j].prim[4]
-        ctr[i, j].w .= prim_conserve(ctr[i, j].prim, gas.γ)
-    end
-end
-
 dtf = timestep(ks, ctr, 0.0) * t_ref
 
-nt = 10000
+nt = 4000
 
 res = zeros(4)
 
@@ -173,17 +159,15 @@ vol = vol[circle]
 
 hull_indices  = boundary(pos, Δx) 
 
-# hull_indices = reverse(hull_indices)
-
 boundarys = [[pos[1,iter] / l_ref, pos[2,iter] / l_ref] for iter in hull_indices]
 ib, gc_nids, ghost_ctr = build_ib(ks.ps, boundarys)
 
 body = Body(BBTMaterial(), pos, vol)
-material!(body; horizon=δ, E=4.0e7, rho=1.0e2, epsilon_c=0.01, kc=60, aph=11.5e-6, cv=472.0, rft=273, dx = Δx, D = 2)
+material!(body; horizon=δ, E=5.0e7, rho=1.0e2, epsilon_c=0.01, kc=60, aph=11.5e-6, cv=472.0, rft=273, dx = Δx, D = 2)
 
 point_set!(p -> true, body, :press_area)
 
-press_3bc = fill(0.0, 3, size(pos, 2))   
+press_3bc = fill(0.0, 3, size(pos, 2))
 
 forcedensity_bc!(press_3bc, body, :press_area)
 

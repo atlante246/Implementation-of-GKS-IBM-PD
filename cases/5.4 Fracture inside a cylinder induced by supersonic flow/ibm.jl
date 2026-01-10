@@ -425,8 +425,6 @@ function ibm_step!(ks, ib, gc_nids, ctr, ghost_ctr, a1face, a2face, dtf, boundar
 
     update_ghost!(ctr, ks.ps, ks.gas, ib, gc_nids, ghost_ctr, boundarys, temperature)
 
-    my_gks_evolve!(ks, ctr, a1face, a2face, ib, ghost_ctr, dtf)
-    
     update_field!(ks, ctr, a1face, a2face, ib.flags, res)
 
     pressure = trans_pressure(ctr, ks.ps, ib, gc_nids, boundarys)

@@ -87,27 +87,6 @@ mt = fill(0.0, 4, nt)
 
 res = zeros(4)
 
-# output_path_fluid = joinpath(current_path, "fluid")
-# if isdir(output_path_fluid)
-#     recursive_delete_files(output_path_fluid)
-#     rm(output_path_fluid)
-# end
-# mkpath(output_path_fluid)
-
-# output_path_fluid_txt = joinpath(current_path, "fluid_txt")
-# if isdir(output_path_fluid_txt)
-#     recursive_delete_files(output_path_fluid_txt)
-#     rm(output_path_fluid_txt)
-# end
-# mkpath(output_path_fluid_txt)
-
-# output_path_solid = joinpath(current_path, "solid")
-# if isdir(output_path_solid)
-#     recursive_delete_files(output_path_solid)
-#     rm(output_path_solid)
-# end
-# mkpath(output_path_solid)
-
 # Solid
 radius = 0.5
 Δx = 0.0049
@@ -147,4 +126,10 @@ job = Job(body, dv; path=joinpath(@__DIR__, "couplings_solid"), freq=500, fields
 
 cd(@__DIR__)
 
-writedlm("./output/output" * string(nthreads()) * ".txt", mt)
+output_path = joinpath(current_path, "output")
+if !isdir(output_path)
+    mkpath(output_path)
+end
+
+
+writedlm(joinpath(output_path, "output" * string(nthreads()) * ".txt"), mt)
