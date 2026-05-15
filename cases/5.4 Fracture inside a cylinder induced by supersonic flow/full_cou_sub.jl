@@ -81,64 +81,33 @@ ch_mbd::Vector{Vector{Vector{Mbond}}})where T <: Peridynamics.AbstractTimeSolver
     sys_n = dv.sys_steps
     
     ctr, a1face, a2face = init_fvm(ks; structarray = true)  
-
-    primary_data = readdlm(joinpath(current_path, "input.txt"))
-
-    aa = 0
-
-    for i in axes(ps.x, 1)
-        for j in axes(ps.x, 2)
-            aa += 1
-            ctr[i, j].prim .= primary_data[aa, 3:6]
-            ctr[i, j].prim[4] = 1.0 / ctr[i, j].prim[4]
-            ctr[i, j].w .= prim_conserve(ctr[i, j].prim, gas.γ)
-        end
-    end
     
     boundarys = [[pos[1,iter], pos[2,iter]] for iter in hull_indices]    
     ib, gc_nids, ghost_ctr = build_ib(ks.ps, boundarys)  
 
     res = zeros(4)
-    temperature = fill(tem_ref, 1, size(boundarys,1))
-    disp_end = fill(0.0, sys_n, 3) 
+    temperature = fill((1 + 0.5 * U_∞^2) * tem_ref, 1, size(boundarys, 1))
     
     pro = Progress(sys_n; dt=1, desc="solve...", color=:normal, barlen=20,
                  enabled=Peridynamics.progress_enabled())    
     for n in 1:sys_n
         cur_t = n * Δt   
 
-        press_fs = ibm_step!(ks, ib, gc_nids, ctr, ghost_ctr, a1face, a2face, Δt/t_ref, boundarys, temperature) 
-           
-        for iter in 1:564
-            press_fs[1129 - iter] .= press_fs[iter] .* [1.0, -1.0]
-        end
+        ib, gc_nids, ghost_ctr = build_ib(ks.ps, boundarys)  
+        update_ghost!(ctr, ks.ps, ks.gas, ib, gc_nids, ghost_ctr, boundarys, temperature)
+
+        my_gks_evolve!(ks, ctr, a1face, a2face, ib, ghost_ctr, dtf)
+        update_field!(ks, ctr, a1face, a2face, ib.flags, res)
+
+        press_fs = trans_pressure(ctr, ks.ps, ib, gc_nids, boundarys) 
         update_3dbc!(press_3bc, press_fs)   
 
-        fx = 0.0
-        for iter in axes(press_3bc, 2)
-            fx += press_3bc[1, iter]
-        end
-        fx = -1.0 * fx / size(press_3bc, 2)
-        for iter in axes(press_3bc, 2)
-            press_3bc[1, iter] += fx
-        end
+        result = me_solve_timestep_dire!(dh, Δt, Δt½, n, options, ch_mbd) 
 
-        result = me_solve_timestep_dire!(dh, Δt, Δt½, n, options, ch_mbd)        
         pd_out = merge_chunk(result)
-        temperature = pd_out[5,hull_indices] 
+        boundarys = [[pd_out[1, iter] / l_ref, pd_out[2, iter] / l_ref] for iter in hull_indices] 
 
-        old_solid = findall((ib.flags .== 0) .|| (ib.flags .== -2))   
-
-        for i in old_solid   	
-            ctr[i].prim .= prim0
-            ctr[i].w .= prim_conserve(prim0, ks.gas.γ)
-        end  
-        
-        boundarys = [[pd_out[1, iter] / l_ref, pd_out[2, iter] / l_ref] for iter in hull_indices]  
-        temperature = fill((1 + 0.5 * U_∞^2) * tem_ref, 1, size(boundarys, 1))
-        ib, gc_nids, ghost_ctr = build_ib(ks.ps, boundarys)  
-
-        full_export!(n, sys_n, ib.flags, ks, ctr, pd_out, anims, press_fs, disp_end, Δt)         
+        full_export!(n, sys_n, ib.flags, ks, ctr, pd_out, anims, press_fs, Δt)         
         next!(pro)   
     end
     finish!(pro)
@@ -254,7 +223,7 @@ end
 
 function merge_chunk(C::Peridynamics.ThreadsDataHandler)
     pd_out = fill(0.0, 6, size(pos,2)) 
-    for i in 1:C.n_chunks
+    @threads for i in 1:C.n_chunks
         for j in C.chunks[i].ch.loc_points
             m = C.chunks[i].ch.localizer[j]
             pd_out[1:2, j] = C.chunks[i].store.position[1:2, m]
@@ -267,8 +236,8 @@ function merge_chunk(C::Peridynamics.ThreadsDataHandler)
 end
 
 function full_export!(cur_t::Int, tot_t::Int, flags::OffsetMatrix{Int64, Matrix{Int64}},
- ks::SolverSet, ctr, pd_out::Matrix, anims::Vector{Animation}, press_fs::Vector{Vector{Float64}}, disp_end::Matrix, Δt::Float64)
-    fps_50 = div(tot_t, 100)	
+ ks::SolverSet, ctr, pd_out::Matrix, anims::Vector{Animation}, press_fs::Vector{Vector{Float64}}, Δt::Float64)
+    fps_50 = div(tot_t, 1)	
     
     if  mod(cur_t, fps_50) == 0
         write_fluid_vtk(ks, ctr, output_path_fluid, cur_t, Δt)

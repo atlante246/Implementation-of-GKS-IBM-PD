@@ -1,2 +1,2 @@
-julia -t 16 run.jl
+julia -t 8 run.jl
 pause

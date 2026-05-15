@@ -114,7 +114,7 @@ ch_mbd::Vector{Vector{Vector{Mbond}}})where T <: Peridynamics.AbstractTimeSolver
         
         t4 = time_ns()
 
-        global mt[:, n] .= [t1 - t0, t2 - t1, t3 - t2, t4 - t3]
+        # global mt[:, n] .= [t1 - t0, t2 - t1, t3 - t2, t4 - t3]
 
         pd_out = merge_chunk(result)
         boundarys = [[pd_out[1, iter] / l_ref, pd_out[2, iter] / l_ref] for iter in hull_indices] 

@@ -45,42 +45,42 @@ tem_ref = 244.514
 rho_ref = 0.399
 u_ref = (2 * 8.31 * tem_ref / (29 * 0.001))^0.5
 l_ref = 1.0
-p_ref = 28004.91 * 2
+p_ref = 280004.91
 t_ref = l_ref / u_ref
 μ_ref = rho_ref * u_ref * l_ref
 
-n_points = 40
-x_min, x_max = -2.0, -4.0
-
-t = range(0.0, 1.0+1.0/n_points, length=n_points+2)
-
-a = 2.0
-X1 = reverse(x_min .+ (x_max - x_min) .* (exp.(a * t) .- 1.0) ./ (exp(a) - 1.0))
-
-X2 = range(-2.0, 2.0, length=257)
-
-n_points = 60
-x_min, x_max = 2.0, 16.0
+n_points = 50
+x_min, x_max = 0.0, 1.0
 
 t = range(0.0, 1.0+1.0/n_points, length=n_points+2)
 
 a = 4.0
+X1 = reverse(x_min .+ (x_max - x_min) .* (exp.(a * t) .- 1.0) ./ (exp(a) - 1.0))
+
+X2 = range(1.0, 3.0, length=401)
+
+n_points = 100
+x_min, x_max = 3.0, 10.0
+
+t = range(0.0, 1.0+1.0/n_points, length=n_points+2)
+
+a = 4.5
 X3 = x_min .+ (x_max - x_min) .* (exp.(a * t) .- 1.0) ./ (exp(a) - 1.0)
 
 X = unique(vcat(X1, X2, X3))
 
-n_points = 30
-x_min, x_max = -2.0, -12.0
+n_points = 50
+x_min, x_max = 0.0, 5.0
 
 t = range(0.0, 1.0+1.0/n_points, length=n_points+2)
 
 a = 4.5
 Y1 = reverse(x_min .+ (x_max - x_min) .* (exp.(a * t) .- 1.0) ./ (exp(a) - 1.0))
 
-Y2 = range(-2.0, 2.0, length=257)
+Y2 = range(5.0, 7.0, length=401)
 
-n_points = 30
-x_min, x_max = 2.0, 12.0
+n_points = 50
+x_min, x_max = 7.0, 12.0
 
 t = range(0.0, 1.0+1.0/n_points, length=n_points+2)
 
@@ -90,6 +90,8 @@ Y3 = x_min .+ (x_max - x_min) .* (exp.(a * t) .- 1.0) ./ (exp(a) - 1.0)
 Y = unique(vcat(Y1, Y2, Y3))
 
 ps = build_mesh(-4.0, 16.0, size(X, 1) - 3, -12.0, 12.0, size(Y, 1) - 3, X, Y)
+
+# ps = PSpace2D(0.0, 10.0, 100, 0.0, 12.0, 120, 1, 1)
 
 vs = nothing
 
@@ -121,7 +123,7 @@ ctr, a1face, a2face = init_fvm(ks; structarray = true)
 
 dtf = timestep(ks, ctr, 0.0) * t_ref
 
-nt = 4000
+nt = 10000
 
 res = zeros(4)
 
@@ -147,13 +149,12 @@ end
 mkpath(output_path_solid)
 
 # Solid
-radius = 1.0
-Δx = 0.005
+radius = 0.5
+Δx = 0.0049
 δ = 4 * Δx
-m = 6
 
-pos, vol = uniform_box(2.0, 2.0, Δx, Δx)
-circle = findall(p->pos[1, p]^2 + pos[2, p]^2 < 1.0, 1:size(pos, 2))
+pos, vol = uniform_box(1.0, 1.0, Δx, Δx; center_x=2.0, center_y=6.0, center_z=0.0)
+circle = findall(p->(pos[1, p]-2.0)^2 + (pos[2, p]-6.0)^2 < radius^2, 1:size(pos, 2))
 pos = pos[:,circle]
 vol = vol[circle]
 
@@ -163,16 +164,15 @@ boundarys = [[pos[1,iter] / l_ref, pos[2,iter] / l_ref] for iter in hull_indices
 ib, gc_nids, ghost_ctr = build_ib(ks.ps, boundarys)
 
 body = Body(BBTMaterial(), pos, vol)
-material!(body; horizon=δ, E=5.0e7, rho=1.0e2, epsilon_c=0.01, kc=60, aph=11.5e-6, cv=472.0, rft=273, dx = Δx, D = 2)
+material!(body; horizon=δ, E=4.0e7, rho=1.0e2, epsilon_c=0.01, kc=60, aph=11.5e-6, cv=472.0, rft=273, dx = Δx, D = 2)
 
 point_set!(p -> true, body, :press_area)
 
 press_3bc = fill(0.0, 3, size(pos, 2))
-
 forcedensity_bc!(press_3bc, body, :press_area)
 
-sp = [-0.2, 0.0]
-lc = 0.4
+sp = [2.0-0.1, 6.0]
+lc = 0.2
 ex = 1.0 
 ey = sqrt(1.0- ex^2)  
 ep = sp .+ lc*[ex, ey]
@@ -188,7 +188,7 @@ point_set!(p -> (0 < (p[1]-sp[1])*ex + (p[2]-sp[2])*ey < lc) &&
 point_set!(p -> (0 < (p[1]-sp[1])*ex + (p[2]-sp[2])*ey < lc) && 
 (0.0 > (p[1]-sp[1])*nx + (p[2]-sp[2])*ny > -6Δx) , body, d_n)
 
-precrack!(body, u_n, d_n)       
+precrack!(body, u_n, d_n)   
 
 anim_f = Animation()
 anim_s = Animation()

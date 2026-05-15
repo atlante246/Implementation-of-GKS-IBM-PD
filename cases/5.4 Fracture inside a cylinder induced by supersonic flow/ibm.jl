@@ -216,7 +216,7 @@ function update_field!(KS, ctr, a1face, a2face, flags, residual)
 
     # 设置边界条件
     direcs = [:xl, :xr, :yl, :yr]
-    for iter in axes(KS.set.boundary, 1)
+    @threads for iter in axes(KS.set.boundary, 1)
         if KS.set.boundary[iter] == "extra"
             KitBase.bc_extra!(ctr; dirc = direcs[iter])
         elseif KS.set.boundary[iter] == "mirror"
@@ -299,9 +299,8 @@ function trans_pressure(ctr, ps, ib, gc_nids, boundarys)
 
     for iter in axes(boundarys, 1)
         nbi = normal_vector(boundarys[iter], boundarys[mod1(iter+1, size(boundarys, 1))]; clockwise=true)
-        monitor_boundarys[iter] .= boundarys[iter] .+ nbi * 4.0 / 256 * 0.8
+        monitor_boundarys[iter] .= boundarys[iter] .+ nbi * 0.005 * 0.8
     end
-
 
     bi_cids, bi_nids, bi_bids = bi_connectivity(ps, monitor_boundarys, ghost_ids, ib.flags)
 
@@ -397,7 +396,7 @@ function trans_pressure(ctr, ps, ib, gc_nids, boundarys)
     #     pressure[iter] .= [press[1]+stress[1], press[2]+stress[2]]
     # end
 
-    for iter in eachindex(bi_nids)
+    @threads for iter in eachindex(bi_nids)
 
         x, y = boundarys[iter]
         
@@ -425,6 +424,8 @@ function ibm_step!(ks, ib, gc_nids, ctr, ghost_ctr, a1face, a2face, dtf, boundar
 
     update_ghost!(ctr, ks.ps, ks.gas, ib, gc_nids, ghost_ctr, boundarys, temperature)
 
+    my_gks_evolve!(ks, ctr, a1face, a2face, ib, ghost_ctr, dtf)
+    
     update_field!(ks, ctr, a1face, a2face, ib.flags, res)
 
     pressure = trans_pressure(ctr, ks.ps, ib, gc_nids, boundarys)
